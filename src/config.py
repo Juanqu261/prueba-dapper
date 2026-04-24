@@ -1,6 +1,7 @@
 import os
 import json
-from pydantic import BaseModel
+from typing import Optional, Dict
+from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings
 
 class ScrapingRules(BaseModel):
@@ -13,8 +14,14 @@ class ScrapingRules(BaseModel):
     default_num_pages_to_scrape: int
     num_pages_to_check_for_new_content: int
 
+class FieldValidation(BaseModel):
+    type: str
+    required: bool
+    regex: Optional[str] = None
+
 class ValidationRules(BaseModel):
     max_title_length: int
+    fields: Dict[str, FieldValidation] = Field(default_factory=dict)
 
 class RulesConfig(BaseModel):
     scraping: ScrapingRules

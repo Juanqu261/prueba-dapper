@@ -4,10 +4,10 @@ Este repositorio contiene un flujo ETL refactorizado y modularizado diseñado pa
 
 ## Ejecucion
 
-Puedes levantar toda la infraestructura necesaria de forma local utilizando Docker. Al iniciar, se levantarán los servicios de Airflow (Webserver, Scheduler) y la base de datos PostgreSQL que incluye un script de auto-inicialización (`init.sql`) para crear las tablas necesarias en el primer arranque.
+### Docker
 
-### Usando Docker Compose
-En la terminal, ubicado en la raíz del proyecto, ejecuta:
+Al iniciar, se levantarán los servicios de Airflow (Webserver, Scheduler) y la base de datos PostgreSQL que incluye un script de auto-inicialización (`init.sql`) para crear las tablas necesarias en el primer arranque.
+
 ```bash
 docker-compose up -d
 ```
@@ -18,13 +18,11 @@ Si te encuentras en un entorno basado en Unix (Linux), puedes utilizar los atajo
 make up
 ```
 
-Una vez que los contenedores estén corriendo, la interfaz de Airflow estará disponible en `http://localhost:8080`.
+La interfaz de Airflow estará disponible en `http://localhost:8080`.
 
 ---
 
 ## Reglas de Validación
-
-El proceso ETL aplica una serie de reglas de negocio antes de persistir la información. Estas reglas han sido parametrizadas para poder ajustarse sin modificar el código fuente.
 
 1. **Longitud Máxima del Título** (`max_title_length`)
    - **Tipo:** Entero (`int`) configurable desde `src/rules.json`.
@@ -38,9 +36,12 @@ El proceso ETL aplica una serie de reglas de negocio antes de persistir la infor
    - **Tipo:** Lógica de Tipos (`Boolean` / `Datetime`).
    - **Lógica:** Verifica que la fecha capturada (`created_at`) no esté vacía y que posea un formato de string o `datetime` válido antes de permitir su paso al estructurado final.
 
-4. **Reglas de Sanidad Estructural** (Integridad en DAG)
-   - **Tipo:** Validación estructural (`Boolean`).
-   - **Lógica:** La tarea de validación del DAG (`validate_task`) actúa como red de contención final verificando que campos estrictamente requeridos, como `title` y `external_link`, existan y no sean nulos (evitando excepciones en la BD causadas por caídas parciales del scraper).
+4. **Reglas Dinámicas por Campo**
+   - **Tipo:** Configuraciones múltiples (`String` / `Boolean` / `Regex`).
+   - **Lógica:** Desde el archivo `rules.json` se definen las propiedades de cada campo extraído:
+     - `type`: Fuerza al campo a tener un tipo de dato específico (ej. "string", "datetime", "boolean").
+     - `regex` (Opcional): Fuerza a los campos de tipo string a cumplir un patrón de expresión regular (ej. validar que un link empieza por http).
+     - `required`: Determina la penalización. Si la validación falla (o es nula) y el campo es obligatorio (`true`), se descarta la fila completa. Si no es obligatorio (`false`), el campo simplemente se limpia y se setea a `NULL` (`None` en Python).
 
 ---
 

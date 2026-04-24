@@ -14,6 +14,18 @@
     "num_pages_to_check_for_new_content": 3
   },
   "validations": {
-    "max_title_length": 65
+    "max_title_length": 65,
+    "fields": {
+      "created_at": {"type": "datetime", "required": true},
+      "update_at": {"type": "datetime", "required": true},
+      "is_active": {"type": "boolean", "required": true},
+      "title": {"type": "string", "required": true},
+      "gtype": {"type": "string", "required": false},
+      "entity": {"type": "string", "required": true},
+      "external_link": {"type": "string", "required": true, "regex": "^https?://.*"},
+      "rtype_id": {"type": "integer", "required": true},
+      "summary": {"type": "string", "required": false},
+      "classification_id": {"type": "integer", "required": true}
+    }
   }
 }
