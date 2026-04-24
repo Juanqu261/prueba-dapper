@@ -1,0 +1,6 @@
+requests
+beautifulsoup4
+pandas
+numpy>=1.26.0
+psycopg2-binary==2.9.10
+pydantic_settings==2.14.0
