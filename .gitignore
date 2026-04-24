@@ -1,4 +1,31 @@
-.venv/
-__pycache__/
-.env
+# Airflow local runtime files
+airflow.cfg
+airflow.db
+unittests.cfg
+airflow-webserver.pid
+standalone_admin_password.txt
+webserver_config.py
+
+# Logs and local artifacts
 logs/
+airflow-*.err
+airflow-*.out
+airflow-*.log
+airflow-*.pid
+.airflow_db_initialised
+
+# Python environment and cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# OS and IDE files
+.DS_Store
+.vscode/
+.idea/
+
