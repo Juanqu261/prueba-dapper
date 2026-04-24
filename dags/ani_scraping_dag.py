@@ -12,11 +12,16 @@ def extract_task(**context):
     from src.config import settings
     from airflow.exceptions import AirflowSkipException
     
-    # parametros dinamicos para el DAG
     dag_run_conf = context.get('dag_run').conf if context.get('dag_run') and context.get('dag_run').conf else {}
+    dag_params = context.get('params', {})
     
-    num_pages_to_scrape = dag_run_conf.get('num_pages_to_scrape', settings.rules.scraping.default_num_pages_to_scrape)
-    force_scrape = dag_run_conf.get('force_scrape', False)
+    # Prioridad: 1. dag_run_conf (Trigger manual) 2. params por defecto 3. settings.json
+    num_pages = dag_run_conf.get('num_pages_to_scrape', dag_params.get('num_pages_to_scrape', settings.rules.scraping.default_num_pages_to_scrape))
+    num_pages_to_scrape = int(num_pages)
+    
+    force_scrape = dag_run_conf.get('force_scrape', dag_params.get('force_scrape', False))
+    if isinstance(force_scrape, str):
+        force_scrape = force_scrape.lower() == 'true'
     
     check_pages = settings.rules.scraping.num_pages_to_check_for_new_content
     
