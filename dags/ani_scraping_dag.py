@@ -1,5 +1,6 @@
 from airflow import DAG
-from airflow.providers.standard.operators.python import PythonOperator
+# from airflow.providers.standard.operators.python import PythonOperator
+from airflow.operators.python import PythonOperator
 from datetime import datetime, timedelta
 
 def extract_task(**context):
@@ -142,9 +143,13 @@ with DAG(
     default_args=default_args,
     description='ETL para extraer normativas de ANI',
     schedule_interval=timedelta(days=1),
-    start_date=datetime(2023, 1, 1),
+    start_date=datetime(2026, 4, 24),
     catchup=False,
     tags=['scraping', 'ani'],
+    params={
+        'num_pages_to_scrape': 3,
+        'force_scrape': True
+    }
 ) as dag:
 
     t1_extract = PythonOperator(
