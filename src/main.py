@@ -143,10 +143,26 @@ def lambda_handler(event, context):
                 })
             }
         
-        # Crear DataFrame
-        df_normas = pd.DataFrame(all_normas_data)
-        print(f"Total de registros extraídos: {len(df_normas)}")
+        # Validacion dinámica
+        from src.validation import validate_records
+        field_rules = settings.rules.validations.fields
+        validated_data = validate_records(all_normas_data, field_rules)
         
+        if not validated_data:
+            return {
+                'statusCode': 200,
+                'body': json.dumps({
+                    'message': 'No quedó ningún registro válido tras la validación.',
+                    'records_scraped': len(all_normas_data),
+                    'records_inserted': 0,
+                    'pages_processed': f"{start_page}-{end_page}",
+                    'success': True
+                })
+            }
+        
+        # Crear DataFrame con los datos validados
+        df_normas = pd.DataFrame(validated_data)
+        print(f"Total de registros validados: {len(df_normas)}")
         # Operaciones de base de datos
         db_manager = DatabaseManager()
         if not db_manager.connect():

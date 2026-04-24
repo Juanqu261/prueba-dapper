@@ -5,3 +5,5 @@ numpy>=1.26.0,<2.0.0
 psycopg2-binary==2.9.10
 pydantic-settings==2.9.0
 apache-airflow==2.7.1
+pytest
+pytest-mock
