@@ -2,7 +2,8 @@ import json
 import pandas as pd
 from datetime import datetime
 
-from src.utils import ENTITY_VALUE, is_valid_created_at, normalize_datetime
+from src.config import settings
+from src.utils import is_valid_created_at, normalize_datetime
 from src.database import DatabaseManager, insert_new_records
 from src.extraction import scrape_page
 
@@ -22,7 +23,8 @@ def check_for_new_content(num_pages_to_check=3):
         
         # Obtener la fecha de creación más reciente en la base de datos
         query = "SELECT MAX(created_at) FROM dapper_regulations_regulations WHERE entity = %s"
-        result = db_manager.execute_query(query, (ENTITY_VALUE,))
+        entity_val = settings.rules.scraping.entity_value
+        result = db_manager.execute_query(query, (entity_val,))
         
         latest_db_date = None
         if result and result[0][0]:
@@ -89,14 +91,16 @@ def lambda_handler(event, context):
     """
     try:
         # Obtener parámetros del evento
-        num_pages_to_scrape = event.get('num_pages_to_scrape', 9) if event else 9
+        default_scrape_pages = settings.rules.scraping.default_num_pages_to_scrape
+        num_pages_to_scrape = event.get('num_pages_to_scrape', default_scrape_pages) if event else default_scrape_pages
         force_scrape = event.get('force_scrape', False) if event else False
         
         print(f"Iniciando scraping de ANI - Páginas a procesar: {num_pages_to_scrape}")
         
         # Verificar si hay contenido nuevo (a menos que se fuerce el scraping)
         if not force_scrape:
-            has_new_content = check_for_new_content(min(3, num_pages_to_scrape))
+            check_pages = settings.rules.scraping.num_pages_to_check_for_new_content
+            has_new_content = check_for_new_content(min(check_pages, num_pages_to_scrape))
             if not has_new_content:
                 return {
                     'statusCode': 200,
@@ -156,7 +160,8 @@ def lambda_handler(event, context):
         
         try:
             # Insertar nuevos registros
-            inserted_count, status_message = insert_new_records(db_manager, df_normas, ENTITY_VALUE)
+            entity_val = settings.rules.scraping.entity_value
+            inserted_count, status_message = insert_new_records(db_manager, df_normas, entity_val)
             
             response = {
                 'statusCode': 200,

@@ -2,7 +2,8 @@ import requests
 from bs4 import BeautifulSoup
 from datetime import datetime
 
-from src.utils import clean_quotes, get_rtype_id, is_valid_created_at, ENTITY_VALUE, FIXED_CLASSIFICATION_ID, URL_BASE
+from src.utils import clean_quotes, get_rtype_id, is_valid_created_at
+from src.config import settings
 
 def extract_title_and_link(row, norma_data, verbose, row_num):
     """
@@ -28,7 +29,8 @@ def extract_title_and_link(row, norma_data, verbose, row_num):
     cleaned_title = clean_quotes(raw_title)
     
     # Validar longitud del título
-    if len(cleaned_title) > 65:
+    max_len = settings.rules.validations.max_title_length
+    if len(cleaned_title) > max_len:
         if verbose:
             print(f"Saltando norma con título demasiado largo: '{cleaned_title}' (longitud: {len(cleaned_title)})")
         return False
@@ -112,17 +114,19 @@ def scrape_page(page_num, verbose=False):
         list: Lista de diccionarios con los datos extraídos
     """
     # Construir URL de la página
+    url_base = settings.rules.scraping.url_base
     if page_num == 0:
-        page_url = URL_BASE
+        page_url = url_base
     else:
-        page_url = f"{URL_BASE}&page={page_num}"
+        page_url = f"{url_base}&page={page_num}"
     
     if verbose:
         print(f"Scrapeando página {page_num}: {page_url}")
     
     try:
         # Realizar solicitud HTTP
-        response = requests.get(page_url, timeout=15)
+        timeout_secs = settings.rules.scraping.request_timeout_seconds
+        response = requests.get(page_url, timeout=timeout_secs)
         response.raise_for_status()
         
         # Parsear HTML
@@ -149,11 +153,11 @@ def scrape_page(page_num, verbose=False):
                     'is_active': True,
                     'title': None,
                     'gtype': None,
-                    'entity': ENTITY_VALUE,
+                    'entity': settings.rules.scraping.entity_value,
                     'external_link': None,
                     'rtype_id': None,
                     'summary': None,
-                    'classification_id': FIXED_CLASSIFICATION_ID,
+                    'classification_id': settings.rules.scraping.fixed_classification_id,
                 }
                 
                 # Extraer datos

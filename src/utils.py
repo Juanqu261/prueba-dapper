@@ -1,24 +1,12 @@
 import re
 from datetime import datetime
-
-# Constantes para el scraping
-ENTITY_VALUE = 'Agencia Nacional de Infraestructura'
-FIXED_CLASSIFICATION_ID = 13
-URL_BASE = "https://www.ani.gov.co/informacion-de-la-ani/normatividad?field_tipos_de_normas__tid=12&title=&body_value=&field_fecha__value%5Bvalue%5D%5Byear%5D="
-
-# Clasificaciones de documentos
-CLASSIFICATION_KEYWORDS = {
-    'resolución': 15,
-    'resolucion': 15,
-    'decreto': 14,
-}
-
-DEFAULT_RTYPE_ID = 14
+from src.config import settings
 
 # Función eliminar comillas
 def clean_quotes(text):
     if not text:
         return text
+        
     quotes_map = {
         '\u201C': '', '\u2018': '', '\u2019': '', '\u00AB': '', '\u00BB': '',
         '\u201E': '', '\u201A': '', '\u2039': '', '\u203A': '', '"': '',
@@ -27,6 +15,7 @@ def clean_quotes(text):
     cleaned_text = text
     for quote_char, replacement in quotes_map.items():
         cleaned_text = cleaned_text.replace(quote_char, replacement)
+    
     quotes_pattern = r'["\'\u201C\u201D\u2018\u2019\u00AB\u00BB\u201E\u201A\u2039\u203A\u2032\u2033]'
     cleaned_text = re.sub(quotes_pattern, '', cleaned_text)
     cleaned_text = cleaned_text.strip()
@@ -40,11 +29,11 @@ def get_rtype_id(title):
     """
     title_lower = title.lower()
     
-    for keyword, rtype_id in CLASSIFICATION_KEYWORDS.items():
+    for keyword, rtype_id in settings.rules.scraping.classification_keywords.items():
         if keyword in title_lower:
             return rtype_id
     
-    return DEFAULT_RTYPE_ID
+    return settings.rules.scraping.default_rtype_id
 
 # Validar el campo created_at
 def is_valid_created_at(created_at_value):

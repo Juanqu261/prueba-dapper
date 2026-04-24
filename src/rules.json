@@ -1,0 +1,19 @@
+{
+  "scraping": {
+    "url_base": "https://www.ani.gov.co/informacion-de-la-ani/normatividad?field_tipos_de_normas__tid=12&title=&body_value=&field_fecha__value%5Bvalue%5D%5Byear%5D=",
+    "entity_value": "Agencia Nacional de Infraestructura",
+    "fixed_classification_id": 13,
+    "default_rtype_id": 14,
+    "classification_keywords": {
+      "resolución": 15,
+      "resolucion": 15,
+      "decreto": 14
+    },
+    "request_timeout_seconds": 15,
+    "default_num_pages_to_scrape": 9,
+    "num_pages_to_check_for_new_content": 3
+  },
+  "validations": {
+    "max_title_length": 65
+  }
+}

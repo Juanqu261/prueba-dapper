@@ -1,5 +1,31 @@
 import os
+import json
+from pydantic import BaseModel
 from pydantic_settings import BaseSettings
+
+class ScrapingRules(BaseModel):
+    url_base: str
+    entity_value: str
+    fixed_classification_id: int
+    default_rtype_id: int
+    classification_keywords: dict[str, int]
+    request_timeout_seconds: int
+    default_num_pages_to_scrape: int
+    num_pages_to_check_for_new_content: int
+
+class ValidationRules(BaseModel):
+    max_title_length: int
+
+class RulesConfig(BaseModel):
+    scraping: ScrapingRules
+    validations: ValidationRules
+
+def load_rules() -> RulesConfig:
+    base_dir = os.path.dirname(__file__)
+    rules_path = os.path.join(base_dir, "rules.json")
+    with open(rules_path, 'r', encoding='utf-8') as f:
+        data = json.load(f)
+    return RulesConfig(**data)
 
 class Settings(BaseSettings):
     # Variables generales
@@ -15,6 +41,8 @@ class Settings(BaseSettings):
     db_password: str = "airflow"
     db_host: str = "postgres"
     db_port: int = 5432
+    
+    rules: RulesConfig = load_rules()
 
     class Config:
         env_file = ".env"
